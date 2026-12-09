@@ -1,13 +1,16 @@
 """PSC News monitor.
 
-Build step 3: fetch the PSC News listing once, save it exactly as received,
-then pick out the news items and print them.
-Checks, the seen-items list and the feed come in later steps.
+Build step 4: fetch the PSC News listing once, save it exactly as received,
+pick out the news items, print them, and run the health checks.
+The seen-items list, the run log and the feed come in later steps.
 
 Run it with --saved to skip the fetch and use the copy already saved.
+If any health check fails, the script ends with an error naming each failure.
 """
 
+import re
 import sys
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
@@ -30,19 +33,36 @@ TIMEOUT_SECONDS = 30
 PROJECT_DIR = Path(__file__).resolve().parent
 SAVE_PATH = PROJECT_DIR / "data" / "psc-news" / "latest.html"
 
-# Where each part of a news item sits in the page. Evidence for each, from
-# the saved copy of 9 Dec 2026:
+# Where each part of the page sits. Evidence for each, from the saved copy
+# of 9 Dec 2026:
 #   ITEM_SELECTOR      <ul class="tiles tiles--image"> holds one <li> per item,
 #                      each wrapping <a href="/news/..." class="tile tile--image">
 #   DATE_SELECTOR      <span class="tile__date">17 November 2026</span>
 #   HEADLINE_SELECTOR  <span class="tile__header">...</span>
 #   CATEGORY_SELECTOR  <span class="tile__tags-tag">Appointments</span>,
 #                      zero or more per item
+#   PAGER_SELECTOR     <div class="pagination"> containing links such as
+#                      <a href="/news?start=12" class="pagination__item
+#                      pagination__page" title="Go to page 2">
+#   TOTAL_SELECTOR     <p class="search-results__heading">
+#                      <strong>1 - 12 of 374</strong> results</p>
 ITEM_SELECTOR = "ul.tiles > li > a.tile"
 DATE_SELECTOR = ".tile__date"
 HEADLINE_SELECTOR = ".tile__header"
 CATEGORY_SELECTOR = ".tile__tags-tag"
+PAGER_SELECTOR = "div.pagination a.pagination__page"
+TOTAL_SELECTOR = "p.search-results__heading"
 
+# The site lists 12 items a page. Fewer means something is missing.
+EXPECTED_ITEMS = 12
+
+# How the site writes dates, e.g. "03 November 2026".
+DATE_FORMAT = "%d %B %Y"
+
+
+# ---------------------------------------------------------------------------
+# Fetching and saving
+# ---------------------------------------------------------------------------
 
 def fetch_page():
     """Make the one request for this run and return the site's response."""
@@ -59,10 +79,18 @@ def save_page(response):
     SAVE_PATH.write_bytes(response.content)
 
 
-def parse_items(html):
-    """Pick out every news item on the page, in the order the page lists them."""
+# ---------------------------------------------------------------------------
+# Reading the page
+# ---------------------------------------------------------------------------
+
+def parse_page(html):
+    """Pick out the items, the total count and whether there is a pager."""
     page = BeautifulSoup(html, "html.parser")
-    return [parse_item(tile) for tile in page.select(ITEM_SELECTOR)]
+    return {
+        "items": [parse_item(tile) for tile in page.select(ITEM_SELECTOR)],
+        "total": parse_total(page),
+        "has_pager": page.select_one(PAGER_SELECTOR) is not None,
+    }
 
 
 def parse_item(tile):
@@ -81,7 +109,7 @@ def text_of(tile, selector):
     """Return the text of the first matching part, or "" if it is missing.
 
     A missing part is left empty rather than guessed, so the health checks
-    (step 4) can spot it.
+    can spot it.
     """
     element = tile.select_one(selector)
     if element is None:
@@ -103,6 +131,133 @@ def clean_link(raw_link):
     return urlsplit(full_link)._replace(query="").geturl()
 
 
+def parse_total(page):
+    """Read the total from text like "1 - 12 of 374 results", or None if missing."""
+    heading = page.select_one(TOTAL_SELECTOR)
+    if heading is None:
+        return None
+    # Take the number after "of"; allow commas in case it passes 999.
+    match = re.search(r"of\s+([\d,]+)", heading.get_text())
+    if match is None:
+        return None
+    return int(match.group(1).replace(",", ""))
+
+
+def parse_date(text):
+    """Turn a date like "03 November 2026" into a date, or None if it won't parse."""
+    try:
+        return datetime.strptime(text.strip(), DATE_FORMAT).date()
+    except ValueError:
+        return None
+
+
+# ---------------------------------------------------------------------------
+# Health checks. Each returns a result: pass, fail or skip, with a short note.
+# ---------------------------------------------------------------------------
+
+def result(check, passed, note):
+    return {"check": check, "status": "pass" if passed else "fail", "note": note}
+
+
+def skipped(check, note):
+    return {"check": check, "status": "skip", "note": note}
+
+
+def check_status(response):
+    """H1: the site answered 200 (OK)."""
+    return result("H1", response.status_code == 200,
+                  f"HTTP status {response.status_code}")
+
+
+def check_no_redirect(response):
+    """H2: the page came from exactly the address requested, with no redirect."""
+    same_address = response.url == NEWS_URL and not response.history
+    return result("H2", same_address, f"fetched from {response.url}")
+
+
+def check_item_count(items):
+    """H3: at least 12 items. More than 12 is noted but not a failure."""
+    count = len(items)
+    if count > EXPECTED_ITEMS:
+        return result("H3", True, f"{count} items (more than {EXPECTED_ITEMS}: noted, not failed)")
+    return result("H3", count >= EXPECTED_ITEMS, f"{count} items")
+
+
+def check_items_complete(items):
+    """H4: every item has a date that parses, a headline and a link."""
+    problems = []
+    for number, item in enumerate(items, start=1):
+        if parse_date(item["date"]) is None:
+            problems.append(f"item {number} date {item['date']!r} won't parse")
+        if not item["headline"].strip():
+            problems.append(f"item {number} has no headline")
+        if not item["raw_link"]:
+            problems.append(f"item {number} has no link")
+    if problems:
+        return result("H4", False, "; ".join(problems))
+    return result("H4", True, "every item has a date, headline and link")
+
+
+def check_pager(has_pager):
+    """H5: the pager is there, with at least one link to another page."""
+    return result("H5", has_pager, "pager found" if has_pager else "no pager found")
+
+
+def check_total(total, previous_total):
+    """H6: there is a total count, and it has not fallen since the last run."""
+    if total is None:
+        return result("H6", False, "no total count found")
+    if previous_total is None:
+        return result("H6", True, f"total {total} (no earlier run to compare with)")
+    if total < previous_total:
+        return result("H6", False, f"total fell from {previous_total} to {total}")
+    return result("H6", True, f"total {total} (last run: {previous_total})")
+
+
+def check_newest_first(items):
+    """H7: dates run newest first. Equal dates side by side are fine."""
+    dates = [parse_date(item["date"]) for item in items]
+    if None in dates:
+        return result("H7", False, "can't check the order: some dates won't parse")
+    for number in range(1, len(dates)):
+        if dates[number] > dates[number - 1]:
+            return result("H7", False,
+                          f"item {number + 1} is newer than item {number}")
+    return result("H7", True, "newest first")
+
+
+def check_clean_links(items):
+    """H8: no clean link still has a query string."""
+    bad = [str(n) for n, item in enumerate(items, start=1) if "?" in item["clean_link"]]
+    if bad:
+        return result("H8", False, "query string left in item(s) " + ", ".join(bad))
+    return result("H8", True, "no query strings in clean links")
+
+
+def run_checks(page, response, previous_total):
+    """Run every check and return the results in order H1 to H9."""
+    if response is None:
+        results = [skipped("H1", "no fetch this run (--saved)"),
+                   skipped("H2", "no fetch this run (--saved)")]
+    else:
+        results = [check_status(response), check_no_redirect(response)]
+    results += [
+        check_item_count(page["items"]),
+        check_items_complete(page["items"]),
+        check_pager(page["has_pager"]),
+        check_total(page["total"], previous_total),
+        check_newest_first(page["items"]),
+        check_clean_links(page["items"]),
+        # H9 waits for Jem to choose N, after measuring the news archive.
+        skipped("H9", "not built yet: N weekdays still to be chosen"),
+    ]
+    return results
+
+
+# ---------------------------------------------------------------------------
+# Printing
+# ---------------------------------------------------------------------------
+
 def print_items(items):
     """Print the items so they can be compared with the live site by eye."""
     print()
@@ -118,14 +273,25 @@ def print_items(items):
         print(f"   Clean link: {item['clean_link']}")
 
 
+def print_results(results):
+    print()
+    print("Health checks")
+    for check in results:
+        print(f"  {check['status'].upper():<4}  {check['check']}  {check['note']}")
+
+
+# ---------------------------------------------------------------------------
+# A run
+# ---------------------------------------------------------------------------
+
 def main():
     if "--saved" in sys.argv:
         # Re-use the copy from an earlier run; do not contact the site.
+        response = None
         print("Using the saved copy, without fetching:", SAVE_PATH)
     else:
         response = fetch_page()
         # Save whatever came back, even an error page, so there is evidence.
-        # Judging whether the response is good is the health checks' job.
         save_page(response)
         print("Requested:   ", NEWS_URL)
         print("Fetched from:", response.url)
@@ -133,8 +299,20 @@ def main():
         print("Saved", len(response.content), "bytes to", SAVE_PATH)
 
     # Always parse the saved file, so what is parsed is exactly what is recorded.
-    items = parse_items(SAVE_PATH.read_bytes())
-    print_items(items)
+    page = parse_page(SAVE_PATH.read_bytes())
+    print_items(page["items"])
+
+    # The last run's total will come from the run log (step 5). Until then
+    # there is nothing to compare with.
+    previous_total = None
+    results = run_checks(page, response, previous_total)
+    print_results(results)
+
+    failures = [check for check in results if check["status"] == "fail"]
+    if failures:
+        # Ending with an error is what will make the GitHub job fail and email.
+        names = "; ".join(f"{check['check']} {check['note']}" for check in failures)
+        sys.exit("FAILED: " + names)
 
 
 if __name__ == "__main__":

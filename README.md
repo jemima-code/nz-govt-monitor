@@ -25,9 +25,9 @@ Once each weekday evening (NZ time), a script will:
 
 ## Status
 
-Early setup. The script can fetch and save the page, and pick out and print
-its news items, but does not yet check anything, remember what it has seen,
-build the feed or run on a schedule. The plan, the rules and the build
+Early setup. The script can fetch and save the page, pick out and print its
+news items, and run most of the health checks. It does not yet remember what
+it has seen, keep a run log, build the feed or run on a schedule. The plan, the rules and the build
 order are in `CLAUDE.md`.
 
 ## Files
@@ -36,8 +36,9 @@ order are in `CLAUDE.md`.
 - `CLAUDE.md`: the project brief: what the monitor must do, the rules it
   follows, and the order it is being built in.
 - `psc_news.py`: the monitor script. For now it fetches the PSC News page once,
-  saves it, and prints each item's date, headline, categories and links.
-  Run with `--saved` to use the saved copy without contacting the site.
+  saves it, prints each item's date, headline, categories and links, and runs
+  the health checks. If any check fails, it ends with an error naming each
+  failure. Run with `--saved` to use the saved copy without contacting the site.
 - `data/psc-news/latest.html`: the most recent copy of the page, exactly as
   received. Git's history keeps every earlier copy.
 - `requirements.txt`: the Python libraries the script needs, at exact versions.
