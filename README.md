@@ -25,7 +25,8 @@ Once each weekday evening (NZ time), a script will:
 
 ## Status
 
-Early setup. Nothing is being fetched yet. The plan, the rules and the build
+Early setup. The script can fetch and save the page, but does not yet pick out
+items, check anything or run on a schedule. The plan, the rules and the build
 order are in `CLAUDE.md`.
 
 ## Files
@@ -33,6 +34,13 @@ order are in `CLAUDE.md`.
 - `README.md`: this description.
 - `CLAUDE.md`: the project brief: what the monitor must do, the rules it
   follows, and the order it is being built in.
+- `psc_news.py`: the monitor script. For now it fetches the PSC News page once
+  and saves it.
+- `data/psc-news/latest.html`: the most recent copy of the page, exactly as
+  received. Git's history keeps every earlier copy.
+- `requirements.txt`: the Python libraries the script needs, at exact versions.
+- `.gitignore`: tells Git not to track the `.venv` folder, where those
+  libraries are installed on this computer.
 
 More files will be listed here as they are added.
 
