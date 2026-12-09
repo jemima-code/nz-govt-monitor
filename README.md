@@ -26,9 +26,9 @@ Once each weekday evening (NZ time), a script will:
 ## Status
 
 Early setup. The script can fetch and save the page, pick out and print its
-news items, and run most of the health checks. It does not yet remember what
-it has seen, keep a run log, build the feed or run on a schedule. The plan, the rules and the build
-order are in `CLAUDE.md`.
+news items, and run the health checks. It does not yet remember what it has
+seen, keep a run log, build the feed or run on a schedule. The plan, the rules
+and the build order are in `CLAUDE.md`.
 
 ## Files
 
@@ -41,9 +41,12 @@ order are in `CLAUDE.md`.
   failure. Run with `--saved` to use the saved copy without contacting the site.
 - `data/psc-news/latest.html`: the most recent copy of the page, exactly as
   received. Git's history keeps every earlier copy.
+- `data/psc-news/h9-snooze.txt`: lets the owner pause health check H9 (newest
+  item no more than 18 weekdays old) until a chosen date, after checking by
+  hand that the site is just quiet. Instructions are inside the file.
 - `requirements.txt`: the Python libraries the script needs, at exact versions.
 - `.gitignore`: tells Git not to track the `.venv` folder, where those
-  libraries are installed on this computer.
+  libraries are installed on this computer, or Python's `__pycache__` folders.
 
 More files will be listed here as they are added.
 

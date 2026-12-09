@@ -1,3 +1,7 @@
 # The project's virtual environment: installed libraries, recreated from
 # requirements.txt. Never commit it.
 .venv/
+
+# Python's own speed-up copies of the script, made automatically when one
+# Python file loads another. Never commit them.
+__pycache__/

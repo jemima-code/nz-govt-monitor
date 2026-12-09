@@ -1,7 +1,8 @@
 """PSC News monitor.
 
 Build step 4: fetch the PSC News listing once, save it exactly as received,
-pick out the news items, print them, and run the health checks.
+pick out the news items, print them, and run the health checks H1 to H9.
+H9 can be snoozed by putting a date in data/psc-news/h9-snooze.txt.
 The seen-items list, the run log and the feed come in later steps.
 
 Run it with --saved to skip the fetch and use the copy already saved.
@@ -10,7 +11,7 @@ If any health check fails, the script ends with an error naming each failure.
 
 import re
 import sys
-from datetime import datetime
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
@@ -58,6 +59,14 @@ EXPECTED_ITEMS = 12
 
 # How the site writes dates, e.g. "03 November 2026".
 DATE_FORMAT = "%d %B %Y"
+
+# H9: the newest item may be at most this many weekdays old. Jem's choice on
+# 10 Dec 2026, after measuring the whole archive: since 2024, gaps outside
+# Christmas reached 18-19 weekdays a few times, and 35 once.
+MAX_QUIET_WEEKDAYS = 18
+
+# Where Jem can snooze H9 after checking by hand that it is a quiet spell.
+SNOOZE_PATH = PROJECT_DIR / "data" / "psc-news" / "h9-snooze.txt"
 
 
 # ---------------------------------------------------------------------------
@@ -234,7 +243,78 @@ def check_clean_links(items):
     return result("H8", True, "no query strings in clean links")
 
 
-def run_checks(page, response, previous_total):
+def weekdays_since(older, today):
+    """Count Monday-to-Friday days after `older`, up to and including `today`.
+
+    Public holidays count as ordinary weekdays.
+    """
+    count = 0
+    day = older + timedelta(days=1)
+    while day <= today:
+        if day.weekday() < 5:  # 0-4 are Monday to Friday
+            count += 1
+        day += timedelta(days=1)
+    return count
+
+
+def read_snooze_date():
+    """Return the date H9 is snoozed until, or None if it is not snoozed.
+
+    Lines starting with # are notes. Raises ValueError if the file holds
+    anything other than one date like 2027-01-05, so a typo makes H9 fail
+    loudly instead of quietly switching it off.
+    """
+    if not SNOOZE_PATH.exists():
+        return None
+    # "utf-8-sig" also copes with the invisible marker some Windows editors add.
+    lines = SNOOZE_PATH.read_text(encoding="utf-8-sig").splitlines()
+    entries = [line.strip() for line in lines
+               if line.strip() and not line.strip().startswith("#")]
+    if not entries:
+        return None
+    if len(entries) > 1:
+        raise ValueError(f"expected one date, found {len(entries)} lines")
+    return date.fromisoformat(entries[0])
+
+
+def check_newest_recent(items, today):
+    """H9: the newest item is at most MAX_QUIET_WEEKDAYS weekdays old,
+    unless Jem has snoozed this check after confirming a quiet spell."""
+    dates = [parse_date(item["date"]) for item in items]
+    dates = [d for d in dates if d is not None]
+    if not dates:
+        return result("H9", False, "can't check: no item dates parse")
+    newest = max(dates)
+    age = weekdays_since(newest, today)
+    age_note = (f"newest item ({newest:%d %b %Y}) is {age} weekdays old "
+                f"(limit {MAX_QUIET_WEEKDAYS})")
+
+    try:
+        snooze_until = read_snooze_date()
+    except ValueError as problem:
+        return result("H9", False, f"can't read {SNOOZE_PATH.name}: {problem}")
+    if snooze_until is not None and today <= snooze_until:
+        return skipped("H9", f"snoozed until {snooze_until:%d %b %Y}; {age_note}")
+
+    if age > MAX_QUIET_WEEKDAYS:
+        return result("H9", False,
+                      f"{age_note}. This may just be a quiet spell: check "
+                      f"{NEWS_URL} by hand, and if so, snooze H9 in "
+                      f"data/psc-news/{SNOOZE_PATH.name}")
+    return result("H9", True, age_note)
+
+
+def today_utc():
+    """Today's date in UTC.
+
+    The scheduled run at 08:17 UTC is 8:17-9:17pm in New Zealand on the same
+    calendar day, so this matches the NZ date. (A manual run on a NZ morning
+    may count one weekday fewer, which only makes H9 slightly more lenient.)
+    """
+    return datetime.now(timezone.utc).date()
+
+
+def run_checks(page, response, previous_total, today):
     """Run every check and return the results in order H1 to H9."""
     if response is None:
         results = [skipped("H1", "no fetch this run (--saved)"),
@@ -248,8 +328,7 @@ def run_checks(page, response, previous_total):
         check_total(page["total"], previous_total),
         check_newest_first(page["items"]),
         check_clean_links(page["items"]),
-        # H9 waits for Jem to choose N, after measuring the news archive.
-        skipped("H9", "not built yet: N weekdays still to be chosen"),
+        check_newest_recent(page["items"], today),
     ]
     return results
 
@@ -305,7 +384,7 @@ def main():
     # The last run's total will come from the run log (step 5). Until then
     # there is nothing to compare with.
     previous_total = None
-    results = run_checks(page, response, previous_total)
+    results = run_checks(page, response, previous_total, today_utc())
     print_results(results)
 
     failures = [check for check in results if check["status"] == "fail"]
