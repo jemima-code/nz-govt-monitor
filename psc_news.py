@@ -1,14 +1,17 @@
 """PSC News monitor.
 
-Build step 4: fetch the PSC News listing once, save it exactly as received,
-pick out the news items, print them, and run the health checks H1 to H9.
-H9 can be snoozed by putting a date in data/psc-news/h9-snooze.txt.
-The seen-items list, the run log and the feed come in later steps.
+Build step 5: one run fetches the PSC News listing once, saves it exactly as
+received, picks out the news items, works out which are new, runs the health
+checks H1 to H10, and records the run. The feed comes in a later step.
 
-Run it with --saved to skip the fetch and use the copy already saved.
+Run it with --saved to use the copy already saved: nothing is fetched and
+nothing is written, so it is safe for trying things out.
 If any health check fails, the script ends with an error naming each failure.
+H9 can be snoozed by putting a date in data/psc-news/h9-snooze.txt.
 """
 
+import csv
+import json
 import re
 import sys
 from datetime import date, datetime, timedelta, timezone
@@ -32,7 +35,16 @@ TIMEOUT_SECONDS = 30
 # Work out paths from where this file lives, not from wherever the command
 # happens to be run, so the page is always saved inside the project.
 PROJECT_DIR = Path(__file__).resolve().parent
-SAVE_PATH = PROJECT_DIR / "data" / "psc-news" / "latest.html"
+DATA_DIR = PROJECT_DIR / "data" / "psc-news"
+SAVE_PATH = DATA_DIR / "latest.html"      # the page, exactly as received
+ITEMS_PATH = DATA_DIR / "items.json"      # this run's items
+SEEN_PATH = DATA_DIR / "seen.json"        # every item ever seen
+RUNS_PATH = DATA_DIR / "runs.csv"         # the run log: one line per run
+SNOOZE_PATH = DATA_DIR / "h9-snooze.txt"  # Jem's snooze date for H9
+
+# The run log's columns, in order.
+RUN_LOG_COLUMNS = ["run_time_utc", "result", "item_count", "total_count",
+                   "new_items", "failed_checks"]
 
 # Where each part of the page sits. Evidence for each, from the saved copy
 # of 9 Dec 2026:
@@ -64,9 +76,6 @@ DATE_FORMAT = "%d %B %Y"
 # 10 Dec 2026, after measuring the whole archive: since 2024, gaps outside
 # Christmas reached 18-19 weekdays a few times, and 35 once.
 MAX_QUIET_WEEKDAYS = 18
-
-# Where Jem can snooze H9 after checking by hand that it is a quiet spell.
-SNOOZE_PATH = PROJECT_DIR / "data" / "psc-news" / "h9-snooze.txt"
 
 
 # ---------------------------------------------------------------------------
@@ -158,6 +167,102 @@ def parse_date(text):
         return datetime.strptime(text.strip(), DATE_FORMAT).date()
     except ValueError:
         return None
+
+
+# ---------------------------------------------------------------------------
+# Remembering: this run's items, every item ever seen, and the run log
+# ---------------------------------------------------------------------------
+
+def utc_now():
+    """The current time in UTC, to the second.
+
+    The scheduled run at 08:17 UTC is 8:17-9:17pm in New Zealand on the same
+    calendar day, so its UTC date matches the NZ date. (A manual run on a NZ
+    morning gets the previous day's date, which only makes H9 one weekday
+    more lenient.)
+    """
+    return datetime.now(timezone.utc).replace(microsecond=0)
+
+
+def write_json(path, data):
+    """Write data as indented, readable JSON.
+
+    ensure_ascii=False keeps characters such as the curly apostrophe as they
+    are, instead of turning them into codes like \\u2019.
+    """
+    text = json.dumps(data, indent=2, ensure_ascii=False)
+    path.write_text(text + "\n", encoding="utf-8")
+
+
+def load_seen():
+    """Return every item seen so far, keyed by clean link ({} before the first run)."""
+    if not SEEN_PATH.exists():
+        return {}
+    return json.loads(SEEN_PATH.read_text(encoding="utf-8"))
+
+
+def find_new_items(items, seen):
+    """Return the items whose clean link has never been seen, in page order.
+
+    Comparing clean links, not raw ones, means a changed tracking code can't
+    make an old item look new.
+    """
+    new_items = []
+    for item in items:
+        link = item["clean_link"]
+        already_found = any(new["clean_link"] == link for new in new_items)
+        # An item with no link can't be tracked; H4 reports it.
+        if link and link not in seen and not already_found:
+            new_items.append(item)
+    return new_items
+
+
+def add_to_seen(seen, new_items, run_time):
+    """Add new items to the seen list, stamped with this run's time.
+
+    The date, headline and categories are kept as first seen, because the
+    feed needs them for items no longer on the page.
+    """
+    for item in new_items:
+        seen[item["clean_link"]] = {
+            "first_seen_utc": run_time,
+            "date": item["date"],
+            "headline": item["headline"],
+            "categories": item["categories"],
+            "raw_link": item["raw_link"],
+        }
+
+
+def last_logged_total():
+    """Return the total count from the most recent logged run that had one."""
+    if not RUNS_PATH.exists():
+        return None
+    with RUNS_PATH.open(newline="", encoding="utf-8") as file:
+        totals = [row["total_count"] for row in csv.DictReader(file)
+                  if row["total_count"]]
+    if not totals:
+        return None
+    return int(totals[-1])
+
+
+def append_run(run_time, results, page, new_items):
+    """Add one line to the run log, creating the file with a header if needed."""
+    failed = [check["check"] for check in results if check["status"] == "fail"]
+    row = {
+        "run_time_utc": run_time,
+        "result": "fail" if failed else "pass",
+        "item_count": len(page["items"]),
+        "total_count": "" if page["total"] is None else page["total"],
+        "new_items": len(new_items),
+        "failed_checks": " ".join(failed),
+    }
+    is_new_file = not RUNS_PATH.exists()
+    with RUNS_PATH.open("a", newline="", encoding="utf-8") as file:
+        # "\n" line endings, so the file is identical on Windows and on GitHub.
+        writer = csv.DictWriter(file, fieldnames=RUN_LOG_COLUMNS, lineterminator="\n")
+        if is_new_file:
+            writer.writeheader()
+        writer.writerow(row)
 
 
 # ---------------------------------------------------------------------------
@@ -304,18 +409,25 @@ def check_newest_recent(items, today):
     return result("H9", True, age_note)
 
 
-def today_utc():
-    """Today's date in UTC.
+def check_total_vs_new(total, previous_total, new_count):
+    """H10: if the site's total went up, the monitor found at least one new item.
 
-    The scheduled run at 08:17 UTC is 8:17-9:17pm in New Zealand on the same
-    calendar day, so this matches the NZ date. (A manual run on a NZ morning
-    may count one weekday fewer, which only makes H9 slightly more lenient.)
+    Catches a monitor that has stopped seeing new items even though the site
+    says it has published. Added at Jem's request, beyond the original brief.
+    Rare false alarm: an item added with an old date, deep in the archive.
     """
-    return datetime.now(timezone.utc).date()
+    if total is None or previous_total is None:
+        return skipped("H10", "no total to compare with the last run")
+    if total > previous_total and new_count == 0:
+        return result("H10", False,
+                      f"total rose from {previous_total} to {total} "
+                      "but no new items were found")
+    return result("H10", True,
+                  f"total {previous_total} -> {total}, {new_count} new item(s)")
 
 
-def run_checks(page, response, previous_total, today):
-    """Run every check and return the results in order H1 to H9."""
+def run_checks(page, response, previous_total, new_count, today):
+    """Run every check and return the results in order H1 to H10."""
     if response is None:
         results = [skipped("H1", "no fetch this run (--saved)"),
                    skipped("H2", "no fetch this run (--saved)")]
@@ -329,6 +441,7 @@ def run_checks(page, response, previous_total, today):
         check_newest_first(page["items"]),
         check_clean_links(page["items"]),
         check_newest_recent(page["items"], today),
+        check_total_vs_new(page["total"], previous_total, new_count),
     ]
     return results
 
@@ -352,6 +465,13 @@ def print_items(items):
         print(f"   Clean link: {item['clean_link']}")
 
 
+def print_new_items(new_items):
+    print()
+    print(len(new_items), "new item(s) not seen before")
+    for item in new_items:
+        print(f"   {item['date']}  {item['headline']}")
+
+
 def print_results(results):
     print()
     print("Health checks")
@@ -363,31 +483,54 @@ def print_results(results):
 # A run
 # ---------------------------------------------------------------------------
 
-def main():
-    if "--saved" in sys.argv:
-        # Re-use the copy from an earlier run; do not contact the site.
-        response = None
-        print("Using the saved copy, without fetching:", SAVE_PATH)
-    else:
-        response = fetch_page()
-        # Save whatever came back, even an error page, so there is evidence.
-        save_page(response)
-        print("Requested:   ", NEWS_URL)
-        print("Fetched from:", response.url)
-        print("HTTP status: ", response.status_code)
-        print("Saved", len(response.content), "bytes to", SAVE_PATH)
+def run_monitor(response, now, write_files):
+    """Everything after the fetch: read the page, find new items, check, record.
+
+    Returns the failed checks. With write_files False (the --saved option)
+    nothing is written, so trying things out can't alter the record.
+    """
+    run_time = now.strftime("%Y-%m-%dT%H:%M:%SZ")
 
     # Always parse the saved file, so what is parsed is exactly what is recorded.
     page = parse_page(SAVE_PATH.read_bytes())
     print_items(page["items"])
 
-    # The last run's total will come from the run log (step 5). Until then
-    # there is nothing to compare with.
-    previous_total = None
-    results = run_checks(page, response, previous_total, today_utc())
+    seen = load_seen()
+    new_items = find_new_items(page["items"], seen)
+    print_new_items(new_items)
+
+    results = run_checks(page, response, last_logged_total(),
+                         len(new_items), now.date())
     print_results(results)
 
-    failures = [check for check in results if check["status"] == "fail"]
+    if write_files:
+        # Record everything, even when a check failed, so there is evidence.
+        write_json(ITEMS_PATH, page["items"])
+        add_to_seen(seen, new_items, run_time)
+        write_json(SEEN_PATH, seen)
+        append_run(run_time, results, page, new_items)
+
+    return [check for check in results if check["status"] == "fail"]
+
+
+def main():
+    now = utc_now()
+    if "--saved" in sys.argv:
+        # Re-use the copy from an earlier run; do not contact the site.
+        response = None
+        write_files = False
+        print("Using the saved copy, without fetching or writing anything:", SAVE_PATH)
+    else:
+        response = fetch_page()
+        # Save whatever came back, even an error page, so there is evidence.
+        save_page(response)
+        write_files = True
+        print("Requested:   ", NEWS_URL)
+        print("Fetched from:", response.url)
+        print("HTTP status: ", response.status_code)
+        print("Saved", len(response.content), "bytes to", SAVE_PATH)
+
+    failures = run_monitor(response, now, write_files)
     if failures:
         # Ending with an error is what will make the GitHub job fail and email.
         names = "; ".join(f"{check['check']} {check['note']}" for check in failures)

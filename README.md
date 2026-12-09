@@ -25,22 +25,30 @@ Once each weekday evening (NZ time), a script will:
 
 ## Status
 
-Early setup. The script can fetch and save the page, pick out and print its
-news items, and run the health checks. It does not yet remember what it has
-seen, keep a run log, build the feed or run on a schedule. The plan, the rules
-and the build order are in `CLAUDE.md`.
+Early setup. The script can fetch and save the page, pick out its news items,
+work out which are new, run the health checks and keep a run log. It does not
+yet build the feed or run on a schedule. The plan, the rules and the build
+order are in `CLAUDE.md`.
 
 ## Files
 
 - `README.md`: this description.
 - `CLAUDE.md`: the project brief: what the monitor must do, the rules it
   follows, and the order it is being built in.
-- `psc_news.py`: the monitor script. For now it fetches the PSC News page once,
-  saves it, prints each item's date, headline, categories and links, and runs
-  the health checks. If any check fails, it ends with an error naming each
-  failure. Run with `--saved` to use the saved copy without contacting the site.
+- `psc_news.py`: the monitor script. Each run fetches the PSC News page once,
+  saves it, picks out each item's date, headline, categories and links, works
+  out which items are new, runs the health checks (H1 to H10) and records the
+  run. If any check fails, it ends with an error naming each failure. Run with
+  `--saved` to use the saved copy: nothing is fetched and nothing is written.
 - `data/psc-news/latest.html`: the most recent copy of the page, exactly as
   received. Git's history keeps every earlier copy.
+- `data/psc-news/items.json`: the items picked out on the latest run.
+- `data/psc-news/seen.json`: every item the monitor has ever seen, keyed by
+  its link, with the time it was first seen (UTC).
+- `data/psc-news/runs.csv`: the run log, one line per run: time (UTC), pass or
+  fail, item count, total count, new items, and any failed checks.
+
+  These three files are created by the first real run.
 - `data/psc-news/h9-snooze.txt`: lets the owner pause health check H9 (newest
   item no more than 18 weekdays old) until a chosen date, after checking by
   hand that the site is just quiet. Instructions are inside the file.
