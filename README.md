@@ -1,0 +1,42 @@
+# PSC monitor
+
+A small, scheduled monitor that watches the news page of New Zealand's Public
+Service Commission (https://www.publicservice.govt.nz/news) and records what
+it publishes.
+
+## What it does
+
+Once each weekday evening (NZ time), a script will:
+
+1. Fetch the PSC News page once, and save a copy of it here.
+2. Pick out each news item's date, headline, categories and link, word for word.
+3. Note any items it has not seen before, and when it first saw them.
+4. Add new items to a news feed that a feed reader can follow.
+5. Run a set of health checks, so that a broken monitor shows up as an
+   error rather than looking like a quiet week.
+
+## Three separate jobs
+
+- **Record:** this repository's history is a dated, word-for-word record of
+  what the page listed and when.
+- **Triage:** a feed (`feed/psc-news.xml`) of new items, to read in a feed reader.
+- **Alarm:** if any health check fails, the scheduled job fails and GitHub sends
+  its standard failed-run email. Alarms never go into the feed.
+
+## Status
+
+Early setup. Nothing is being fetched yet. The plan, the rules and the build
+order are in `CLAUDE.md`.
+
+## Files
+
+- `README.md`: this description.
+- `CLAUDE.md`: the project brief: what the monitor must do, the rules it
+  follows, and the order it is being built in.
+
+More files will be listed here as they are added.
+
+## How it was made
+
+The code is written with Claude Code, an AI coding assistant, working from the
+brief in `CLAUDE.md`. The design decisions are the project owner's.
