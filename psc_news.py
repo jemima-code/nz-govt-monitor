@@ -1,8 +1,8 @@
 """PSC News monitor.
 
-Build step 5: one run fetches the PSC News listing once, saves it exactly as
+Build step 6: one run fetches the PSC News listing once, saves it exactly as
 received, picks out the news items, works out which are new, runs the health
-checks H1 to H10, and records the run. The feed comes in a later step.
+checks H1 to H10, records the run, and rebuilds the Atom feed.
 
 Run it with --saved to use the copy already saved: nothing is fetched and
 nothing is written, so it is safe for trying things out.
@@ -14,6 +14,7 @@ import csv
 import json
 import re
 import sys
+import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
@@ -41,6 +42,12 @@ ITEMS_PATH = DATA_DIR / "items.json"      # this run's items
 SEEN_PATH = DATA_DIR / "seen.json"        # every item ever seen
 RUNS_PATH = DATA_DIR / "runs.csv"         # the run log: one line per run
 SNOOZE_PATH = DATA_DIR / "h9-snooze.txt"  # Jem's snooze date for H9
+
+# The feed Jem reads in Inoreader, and its public address on GitHub.
+FEED_PATH = PROJECT_DIR / "feed" / "psc-news.xml"
+FEED_URL = ("https://raw.githubusercontent.com/jemima-code/psc-monitor/"
+            "main/feed/psc-news.xml")
+FEED_SIZE = 50  # the newest 50 items go in the feed
 
 # The run log's columns, in order.
 RUN_LOG_COLUMNS = ["run_time_utc", "result", "item_count", "total_count",
@@ -263,6 +270,69 @@ def append_run(run_time, results, page, new_items):
         if is_new_file:
             writer.writeheader()
         writer.writerow(row)
+
+
+# ---------------------------------------------------------------------------
+# The feed: an Atom file of the newest items, for a feed reader
+# ---------------------------------------------------------------------------
+
+def newest_seen(seen, count):
+    """Return up to `count` seen items as (clean link, details) pairs, newest first.
+
+    Newest means most recently first seen. Items first seen in the same run
+    keep the site's own date order, newest first.
+    """
+    def sort_key(pair):
+        details = pair[1]
+        return (details["first_seen_utc"], parse_date(details["date"]) or date.min)
+    return sorted(seen.items(), key=sort_key, reverse=True)[:count]
+
+
+def entry_summary(details):
+    """One line for a feed entry: categories, the site's date, first-seen time."""
+    categories = ", ".join(details["categories"]) or "none"
+    first_seen = details["first_seen_utc"].replace("T", " ").replace("Z", " UTC")
+    return (f"Categories: {categories}. Date on site: {details['date']}. "
+            f"First seen by the monitor: {first_seen}.")
+
+
+def build_feed(seen):
+    """Build the Atom feed of the newest FEED_SIZE items, as XML text."""
+    entries = newest_seen(seen, FEED_SIZE)
+
+    feed = ET.Element("feed", xmlns="http://www.w3.org/2005/Atom")
+    ET.SubElement(feed, "title").text = "PSC News (psc-monitor)"
+    ET.SubElement(feed, "subtitle").text = (
+        "New items on the Public Service Commission's news page, "
+        "as first seen by psc-monitor.")
+    ET.SubElement(feed, "id").text = FEED_URL
+    ET.SubElement(feed, "link", rel="self", href=FEED_URL)
+    ET.SubElement(feed, "link", rel="alternate", href=NEWS_URL)
+    # The newest first-seen time, not the run time, so the file only changes
+    # when there is something new. (Before anything is seen, a fixed old date.)
+    newest_time = entries[0][1]["first_seen_utc"] if entries else "1970-01-01T00:00:00Z"
+    ET.SubElement(feed, "updated").text = newest_time
+    author = ET.SubElement(feed, "author")
+    ET.SubElement(author, "name").text = "psc-monitor"
+
+    for link, details in entries:
+        entry = ET.SubElement(feed, "entry")
+        # The clean link is the entry's permanent id, so a changed tracking
+        # code can never make the feed reader show an item twice.
+        ET.SubElement(entry, "id").text = link
+        ET.SubElement(entry, "title").text = details["headline"]
+        ET.SubElement(entry, "link", rel="alternate", href=link)
+        ET.SubElement(entry, "updated").text = details["first_seen_utc"]
+        ET.SubElement(entry, "summary").text = entry_summary(details)
+
+    ET.indent(feed)  # one tag per line, so changes are easy to read in Git
+    return ('<?xml version="1.0" encoding="utf-8"?>\n'
+            + ET.tostring(feed, encoding="unicode") + "\n")
+
+
+def write_feed(seen):
+    FEED_PATH.parent.mkdir(parents=True, exist_ok=True)
+    FEED_PATH.write_text(build_feed(seen), encoding="utf-8", newline="\n")
 
 
 # ---------------------------------------------------------------------------
@@ -508,6 +578,7 @@ def run_monitor(response, now, write_files):
         write_json(ITEMS_PATH, page["items"])
         add_to_seen(seen, new_items, run_time)
         write_json(SEEN_PATH, seen)
+        write_feed(seen)
         append_run(run_time, results, page, new_items)
 
     return [check for check in results if check["status"] == "fail"]

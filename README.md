@@ -26,8 +26,8 @@ Once each weekday evening (NZ time), a script will:
 ## Status
 
 Early setup. The script can fetch and save the page, pick out its news items,
-work out which are new, run the health checks and keep a run log. It does not
-yet build the feed or run on a schedule. The plan, the rules and the build
+work out which are new, run the health checks, keep a run log and build the
+feed. It does not yet run on a schedule. The plan, the rules and the build
 order are in `CLAUDE.md`.
 
 ## Files
@@ -37,8 +37,8 @@ order are in `CLAUDE.md`.
   follows, and the order it is being built in.
 - `psc_news.py`: the monitor script. Each run fetches the PSC News page once,
   saves it, picks out each item's date, headline, categories and links, works
-  out which items are new, runs the health checks (H1 to H10) and records the
-  run. If any check fails, it ends with an error naming each failure. Run with
+  out which items are new, runs the health checks (H1 to H10), records the
+  run and rebuilds the feed. If any check fails, it ends with an error naming each failure. Run with
   `--saved` to use the saved copy: nothing is fetched and nothing is written.
 - `data/psc-news/latest.html`: the most recent copy of the page, exactly as
   received. Git's history keeps every earlier copy.
@@ -47,8 +47,9 @@ order are in `CLAUDE.md`.
   its link, with the time it was first seen (UTC).
 - `data/psc-news/runs.csv`: the run log, one line per run: time (UTC), pass or
   fail, item count, total count, new items, and any failed checks.
-
-  These three files are created by the first real run.
+- `feed/psc-news.xml`: the Atom feed of the newest 50 items, for a feed
+  reader. Its public address is
+  https://raw.githubusercontent.com/jemima-code/psc-monitor/main/feed/psc-news.xml
 - `data/psc-news/h9-snooze.txt`: lets the owner pause health check H9 (newest
   item no more than 18 weekdays old) until a chosen date, after checking by
   hand that the site is just quiet. Instructions are inside the file.
