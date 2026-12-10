@@ -71,12 +71,19 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/psc-news feed
+          git add data/psc-news feed/psc-news.xml
           git commit -m "Record PSC News run, $(date -u +%Y-%m-%dT%H:%MZ)" || echo "Nothing changed to commit"
           # Pick up anything committed while this run was going (for example
-          # a snooze date edited on GitHub), then send the results.
-          git pull --rebase
-          git push
+          # a snooze date edited on GitHub, or another page's run finishing
+          # at the same time), then send the results. Each page's run only
+          # touches its own files, so trying again is safe. After 5 failed
+          # tries the step fails, and so does the job.
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase && git push && exit 0
+            echo "Push attempt $attempt failed; trying again shortly"
+            sleep $((attempt * 5))
+          done
+          exit 1
 
       # Fail the job, so GitHub sends the failure email, if any check failed.
       - name: Fail if any health check failed

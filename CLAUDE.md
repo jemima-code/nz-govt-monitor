@@ -188,11 +188,24 @@ last line in runs.csv weekly.
   on a decision sheet: pubs = publications.
 - Every new source's decision sheet starts with: does it already have an RSS
   or Atom feed? If so, Jem may subscribe directly instead.
-- Treasury publications: on hold. The only complete dated list is under
-  /publications/search, which Treasury's robots.txt disallows. Jem is asking
-  Treasury's permission first.
+- Treasury Publications (treasury-pubs): decision sheet approved by Jem as is,
+  10 Dec 2026. Settings and evidence in sources/treasury-pubs.json.
+  - Fetch exactly https://www.treasury.govt.nz/publications/search (all
+    publication types, newest first by issue date, 32 items a page).
+  - robots.txt disallows /publications/search. Jem notified Treasury on
+    10 Dec 2026 and chose to proceed: one request per weekday, identified.
+  - H9: N = 8 weekdays. H10: "every new item found" (the total may not rise
+    by more than the new items found), PSC keeps "at least one new item".
+  - Extra fields kept word for word: type (from the link), corporate
+    author(s), "Part of". Feed: newest 200 items.
+  - Routine monitoring only. Budget day and the Budget information release
+    (more than 32 items in a day) will fail H10 as expected; they will get
+    a special workflow of their own later.
+- Workflows push with up to 5 tries, because two pages' runs may finish at
+  the same moment. Each run touches only its own files, so a retry is safe.
 
 ## Out of scope for now
-Article text, attachments, PSC Publications, MBIE, Treasury, digests, Google Drive,
+Article text, attachments, PSC Publications, MBIE, other Treasury pages, the
+special Budget-day workflow, digests, Google Drive,
 any notification channel other than GitHub's failed-run email, and the Code tab's
 "Connect GitHub" option.

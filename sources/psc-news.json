@@ -7,6 +7,7 @@
   "date_format": "%d %B %Y",
   "max_quiet_weekdays": 18,
   "feed_size": 50,
+  "h10_rule": "at least one new item",
 
   "selectors": {
     "item": "ul.tiles > li > a.tile",

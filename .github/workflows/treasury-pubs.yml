@@ -1,0 +1,90 @@
+# Treasury Publications monitor: tells GitHub Actions how to run the shared
+# tool (monitor.py) with the treasury-pubs settings, and record the results
+# in this repository.
+#
+# It runs by itself every weekday, and can also be started by hand with the
+# "Run workflow" button on the Actions tab.
+
+name: Treasury Publications
+
+on:
+  # Every weekday at 02:17 UTC, the same time as PSC News (Jem's choice,
+  # 10 Dec 2026): 3:17pm NZDT, 2:17pm NZST after daylight saving ends.
+  # Fields: minute, hour, day of month, month, day of week (1-5 is Monday to
+  # Friday). GitHub may start scheduled runs late, or now and then skip one;
+  # runs.csv records when each run actually happened.
+  schedule:
+    - cron: "17 2 * * 1-5"
+  # The manual "Run workflow" button.
+  workflow_dispatch:
+
+# Let the job commit its results back to this repository.
+permissions:
+  contents: write
+
+# Only one Treasury run at a time: a second run waits for the first to
+# finish, so a manual run and a scheduled run can't collide.
+concurrency:
+  group: treasury-pubs
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    # A run normally takes about a minute; give up if one gets stuck.
+    timeout-minutes: 10
+
+    steps:
+      # Copy this repository onto GitHub's computer.
+      - name: Get the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      # Install Python 3.14, the same version as on Jem's computer.
+      - name: Set up Python 3.14
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14"
+
+      # Install exactly the library versions listed in requirements.txt.
+      - name: Install the pinned libraries
+        run: python -m pip install -r requirements.txt
+
+      # If a parser is broken, stop here: nothing is fetched or recorded,
+      # and the failed job sends the email.
+      - name: Test the parsers
+        run: python -m unittest discover -s tests -v
+
+      # The monitor itself. If a health check fails, carry on to the next
+      # steps anyway, so the evidence is committed before the job fails.
+      - name: Run the monitor
+        id: monitor
+        continue-on-error: true
+        run: python monitor.py treasury-pubs
+
+      # Commit the saved page, items, seen list, run log and feed, signed by
+      # GitHub's own bot account so automatic runs stand apart from Jem's
+      # own commits.
+      - name: Commit the results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/treasury-pubs feed/treasury-pubs.xml
+          git commit -m "Record Treasury Publications run, $(date -u +%Y-%m-%dT%H:%MZ)" || echo "Nothing changed to commit"
+          # Pick up anything committed while this run was going (for example
+          # a snooze date edited on GitHub, or another page's run finishing
+          # at the same time), then send the results. Each page's run only
+          # touches its own files, so trying again is safe. After 5 failed
+          # tries the step fails, and so does the job.
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase && git push && exit 0
+            echo "Push attempt $attempt failed; trying again shortly"
+            sleep $((attempt * 5))
+          done
+          exit 1
+
+      # Fail the job, so GitHub sends the failure email, if any check failed.
+      - name: Fail if any health check failed
+        if: steps.monitor.outcome == 'failure'
+        run: |
+          echo "One or more health checks failed. See the 'Run the monitor' step for details."
+          exit 1

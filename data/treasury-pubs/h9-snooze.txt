@@ -1,0 +1,15 @@
+# H9 snooze for the Treasury Publications monitor.
+#
+# H9 checks that the newest Treasury publication is no more than 8 weekdays
+# old. If H9 has emailed you, and you have checked the site by hand and it is
+# just a quiet spell (Christmas and early January, for example), add one line
+# at the bottom with a date, like this:
+#
+#   2027-01-20
+#
+# (year-month-day, with no # in front). H9 is then skipped up to and
+# including that date, and switches itself back on the day after. All the
+# other checks keep running while H9 is snoozed.
+#
+# No date at the bottom means no snooze. Anything other than a single date
+# makes H9 fail, so a typo can't switch it off by accident.

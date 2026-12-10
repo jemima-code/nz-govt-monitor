@@ -1,0 +1,50 @@
+{
+  "display_name": "Treasury Publications",
+  "url": "https://www.treasury.govt.nz/publications/search",
+  "feed_subtitle": "New items in the Treasury's publication search (all publication types, newest first), as first seen by nz-govt-monitor.",
+
+  "expected_items": 32,
+  "date_format": "%d %b %Y",
+  "max_quiet_weekdays": 8,
+  "feed_size": 200,
+  "h10_rule": "every new item found",
+
+  "selectors": {
+    "item": "div.slat.node--type-resource",
+    "link": "h2.slat__title a",
+    "date": ".slat__date time",
+    "headline": "h2.slat__title a",
+    "categories": ".resource__field-cassbase-resource-category .field__item",
+    "pager": "ul.pager__items a[href*='page=']",
+    "total": "p.lead strong"
+  },
+  "total_pattern": "^\\s*([\\d,]+)\\s*$",
+
+  "extra_fields": [
+    {"key": "type", "label": "Type", "link_part": 2},
+    {"key": "authors", "label": "Corporate author",
+     "selector": ".resource__field-cassbase-author-corporate .field__item"},
+    {"key": "part_of", "label": "Part of",
+     "selector": ".resource__dynamic-token-fieldnode-tsy-part-of-token-embed .field__items a"}
+  ],
+
+  "evidence": {
+    "saved_copy": "Treasury publication search, 10 Dec 2026 (tests/fixtures/treasury-pubs-2026-12-10.html)",
+    "address": "The site's own links go to this plain address. It answered 200 with no redirect. The address the search form builds (with search=, issued_from=All, issued_to=All, sort_by=issue_date, sort_order=DESC) served identical items but through a 301 redirect, which would fail H2. Fetch exactly this address; never tidy it.",
+    "sort": "The form's defaults are Sort by: Issue date (selected) and Order: Newest first (selected). Across 875 items on 28 pages (28 Nov 2025 to 10 Dec 2026), no item was newer than the one before it.",
+    "robots": "robots.txt says Disallow: /publications/search (the one rule Treasury added to Drupal's default file). Jem notified Treasury on 10 Dec 2026 and chose to proceed: one request per weekday, identified by the User-Agent.",
+    "item": "<div class=\"slat node node--type-resource node--view-mode-tsy-publication-search-result ...\">, 32 per page",
+    "link_and_headline": "<h2 class=\"slat__title h4\"><a href=\"/publications/oia-response/gas-security-fund-arrangement-enzed-energy-oia-20260731\">Gas Security Fund arrangement with EnZed Energy (OIA-20260731)</a></h2>",
+    "date": "<div class=\"slat__date ...\"><time datetime=\"2026-12-10T12:00:00Z\">10 Dec 2026</time></div>; all 875 dates measured parse with %d %b %Y and match the datetime attribute",
+    "categories": "<div class=\"slat__term resource__field-cassbase-resource-category\"><div class=\"field__item\"><a ...>Official information</a></div></div>; exactly one per item in all 32 on the saved copy",
+    "type": "The second part of the link's path: /publications/oia-response/... gives oia-response (also cabinet-paper, media-statement, information-release, feu and others)",
+    "authors": "<div class=\"... resource__field-cassbase-author-corporate\"> with one <div class=\"field__item\"> per author; 0 to 2 per item. Kept word for word, including the site's own oddity \"Office of the Minister of Finance|\" with a trailing |",
+    "part_of": "<header><div class=\"field__label\">Part of:</div></header> then <div class=\"field__items\"> with one link per collection, e.g. \"2026 Cabinet material released by Treasury Ministers\"; often empty",
+    "pager": "<ul class=\"pagination pager__items ...\"> with links ?page=1 to ?page=426",
+    "total": "<p class=\"lead\"><strong>13651</strong> publications found</p>",
+    "max_quiet_weekdays": "Jem approved 8 on 10 Dec 2026. Measured 28 Nov 2025 to 10 Dec 2026: gaps between publication days were 1-6 weekdays outside Christmas; 16 weekdays over Christmas (23 Dec 2025 to 14 Jan 2026), which needs a snooze.",
+    "expected_items": "32 on every one of the 28 pages measured",
+    "h10_rule": "Approved by Jem 10 Dec 2026. In the year measured, only two days had more than 32 items: Budget day (28 May 2026, 125) and the Budget information release (10 Sep 2026, 73). H10 is expected to fail on those days; they will get a special workflow of their own later.",
+    "feed_size": "200, so even Budget day's items all reach the feed reader"
+  }
+}

@@ -120,14 +120,47 @@ def parse_page(html, source):
 def parse_item(tile, source):
     """Pull the parts out of one item. Text is kept exactly as the page has it."""
     selectors = source["selectors"]
-    raw_link = tile.get("href", "")
-    return {
+    raw_link = item_link(tile, source)
+    item = {
         "date": text_of(tile, selectors["date"]),
         "headline": text_of(tile, selectors["headline"]),
         "categories": [tag.get_text() for tag in tile.select(selectors["categories"])],
         "raw_link": raw_link,
         "clean_link": clean_link(raw_link, source),
     }
+    # Any extra fields this page's settings ask for (none for PSC News).
+    for field in source.get("extra_fields", []):
+        item[field["key"]] = extra_field_value(tile, raw_link, field)
+    return item
+
+
+def item_link(tile, source):
+    """Return the item's link exactly as written on the page.
+
+    On some pages the whole item is the link (PSC News); on others the link
+    sits inside the item, and the settings give a "link" selector to find it.
+    """
+    link_selector = source["selectors"].get("link")
+    if link_selector is None:
+        return tile.get("href", "")
+    link = tile.select_one(link_selector)
+    if link is None:
+        return ""
+    return link.get("href", "")
+
+
+def extra_field_value(tile, raw_link, field):
+    """Return one extra field's value, as the settings describe it.
+
+    Either a selector (a list of every matching part's text, word for word,
+    possibly empty), or a part of the item's link: "link_part": 2 takes the
+    second part of a path like /publications/oia-response/..., "oia-response".
+    """
+    if "link_part" in field:
+        parts = urlsplit(raw_link).path.split("/")
+        number = field["link_part"]
+        return parts[number] if len(parts) > number else ""
+    return [element.get_text() for element in tile.select(field["selector"])]
 
 
 def text_of(tile, selector):
@@ -228,20 +261,23 @@ def find_new_items(items, seen):
     return new_items
 
 
-def add_to_seen(seen, new_items, run_time):
+def add_to_seen(seen, new_items, run_time, source):
     """Add new items to the seen list, stamped with this run's time.
 
-    The date, headline and categories are kept as first seen, because the
-    feed needs them for items no longer on the page.
+    The date, headline, categories and any extra fields are kept as first
+    seen, because the feed needs them for items no longer on the page.
     """
     for item in new_items:
-        seen[item["clean_link"]] = {
+        details = {
             "first_seen_utc": run_time,
             "date": item["date"],
             "headline": item["headline"],
             "categories": item["categories"],
             "raw_link": item["raw_link"],
         }
+        for field in source.get("extra_fields", []):
+            details[field["key"]] = item[field["key"]]
+        seen[item["clean_link"]] = details
 
 
 def last_logged_total(source):
@@ -293,11 +329,19 @@ def newest_seen(seen, count, source):
     return sorted(seen.items(), key=sort_key, reverse=True)[:count]
 
 
-def entry_summary(details):
-    """One line for a feed entry: categories, the site's date, first-seen time."""
+def entry_summary(details, source):
+    """One line for a feed entry: categories, any extra fields, the site's
+    date and the first-seen time. Empty extra fields are left out."""
     categories = ", ".join(details["categories"]) or "none"
+    extras = ""
+    for field in source.get("extra_fields", []):
+        value = details.get(field["key"], "")
+        if isinstance(value, list):
+            value = ", ".join(value)
+        if value:
+            extras += f"{field['label']}: {value}. "
     first_seen = details["first_seen_utc"].replace("T", " ").replace("Z", " UTC")
-    return (f"Categories: {categories}. Date on site: {details['date']}. "
+    return (f"Categories: {categories}. {extras}Date on site: {details['date']}. "
             f"First seen by the monitor: {first_seen}.")
 
 
@@ -326,7 +370,7 @@ def build_feed(seen, source):
         ET.SubElement(entry, "title").text = details["headline"]
         ET.SubElement(entry, "link", rel="alternate", href=link)
         ET.SubElement(entry, "updated").text = details["first_seen_utc"]
-        ET.SubElement(entry, "summary").text = entry_summary(details)
+        ET.SubElement(entry, "summary").text = entry_summary(details, source)
 
     ET.indent(feed)  # one tag per line, so changes are easy to read in Git
     return ('<?xml version="1.0" encoding="utf-8"?>\n'
@@ -486,21 +530,43 @@ def check_newest_recent(items, today, source):
     return result("H9", True, age_note)
 
 
-def check_total_vs_new(total, previous_total, new_count):
-    """H10: if the site's total went up, the monitor found at least one new item.
+def check_total_vs_new(total, previous_total, new_count, source):
+    """H10: compare the rise in the site's total with the new items found.
 
-    Catches a monitor that has stopped seeing new items even though the site
-    says it has published. Added at Jem's request, beyond the original brief.
-    Rare false alarm: an item added with an old date, deep in the archive.
+    Each page's settings choose one of two rules (both Jem's decisions):
+
+    "at least one new item" (PSC News): if the total went up, at least one
+    new item was found. Catches a monitor that has stopped seeing new items
+    even though the site says it has published. Rare false alarm: an item
+    added with an old date, deep in the archive.
+
+    "every new item found" (Treasury Publications): the total did not rise by
+    more than the number of new items found. Also catches items the monitor
+    could not see: more new items than fit on the first page, or items
+    published with an older date that land below the first page. Expected
+    to fail on Budget day and the Budget information release.
     """
     if total is None or previous_total is None:
         return skipped("H10", "no total to compare with the last run")
-    if total > previous_total and new_count == 0:
-        return result("H10", False,
-                      f"total rose from {previous_total} to {total} "
-                      "but no new items were found")
-    return result("H10", True,
-                  f"total {previous_total} -> {total}, {new_count} new item(s)")
+    rise = total - previous_total
+    note = f"total {previous_total} -> {total}, {new_count} new item(s)"
+    rule = source["h10_rule"]
+    if rule == "at least one new item":
+        if rise > 0 and new_count == 0:
+            return result("H10", False,
+                          f"total rose from {previous_total} to {total} "
+                          "but no new items were found")
+        return result("H10", True, note)
+    if rule == "every new item found":
+        if rise > new_count:
+            return result("H10", False,
+                          f"total rose by {rise} ({previous_total} -> {total}) but "
+                          f"only {new_count} new item(s) were found on the first "
+                          f"page. Check {source['url']} and the pages after it "
+                          "by hand for the rest")
+        return result("H10", True, note)
+    # A typo in the settings must fail loudly, not switch the check off.
+    return result("H10", False, f"unknown h10_rule {rule!r} in the settings")
 
 
 def run_checks(page, response, previous_total, new_count, today, source):
@@ -518,7 +584,7 @@ def run_checks(page, response, previous_total, new_count, today, source):
         check_newest_first(page["items"], source),
         check_clean_links(page["items"]),
         check_newest_recent(page["items"], today, source),
-        check_total_vs_new(page["total"], previous_total, new_count),
+        check_total_vs_new(page["total"], previous_total, new_count, source),
     ]
     return results
 
@@ -527,7 +593,7 @@ def run_checks(page, response, previous_total, new_count, today, source):
 # Printing
 # ---------------------------------------------------------------------------
 
-def print_items(items):
+def print_items(items, source):
     """Print the items so they can be compared with the live site by eye."""
     print()
     print(len(items), "items found")
@@ -538,6 +604,11 @@ def print_items(items):
         print(f"{number}. {item['date']}")
         print(f'   "{item["headline"]}"')
         print(f"   Categories: {categories}")
+        for field in source.get("extra_fields", []):
+            value = item[field["key"]]
+            if isinstance(value, list):
+                value = ", ".join(value)
+            print(f"   {field['label']}: {value or '(none)'}")
         print(f"   Raw link:   {item['raw_link']}")
         print(f"   Clean link: {item['clean_link']}")
 
@@ -570,7 +641,7 @@ def run_monitor(source, response, now, write_files):
 
     # Always parse the saved file, so what is parsed is exactly what is recorded.
     page = parse_page(source["save_path"].read_bytes(), source)
-    print_items(page["items"])
+    print_items(page["items"], source)
 
     seen = load_seen(source)
     new_items = find_new_items(page["items"], seen)
@@ -583,7 +654,7 @@ def run_monitor(source, response, now, write_files):
     if write_files:
         # Record everything, even when a check failed, so there is evidence.
         write_json(source["items_path"], page["items"])
-        add_to_seen(seen, new_items, run_time)
+        add_to_seen(seen, new_items, run_time, source)
         write_json(source["seen_path"], seen)
         write_feed(seen, source)
         append_run(source, run_time, results, page, new_items)
