@@ -1,0 +1,32 @@
+{
+  "display_name": "PSC News",
+  "url": "https://www.publicservice.govt.nz/news",
+  "feed_subtitle": "New items on the Public Service Commission's news page, as first seen by nz-govt-monitor.",
+
+  "expected_items": 12,
+  "date_format": "%d %B %Y",
+  "max_quiet_weekdays": 18,
+  "feed_size": 50,
+
+  "selectors": {
+    "item": "ul.tiles > li > a.tile",
+    "date": ".tile__date",
+    "headline": ".tile__header",
+    "categories": ".tile__tags-tag",
+    "pager": "div.pagination a.pagination__page",
+    "total": "p.search-results__heading"
+  },
+  "total_pattern": "of\\s+([\\d,]+)",
+
+  "evidence": {
+    "saved_copy": "PSC News page, 9 Dec 2026 (tests/fixtures/psc-news-2026-12-09.html)",
+    "item": "<ul class=\"tiles tiles--image\"> holds one <li> per item, each wrapping <a href=\"/news/...\" class=\"tile tile--image\">; the <a> is the item's link",
+    "date": "<span class=\"tile__date\">17 November 2026</span>",
+    "headline": "<span class=\"tile__header\">...</span>",
+    "categories": "<span class=\"tile__tags-tag\">Appointments</span>, zero or more per item",
+    "pager": "<div class=\"pagination\"> containing links such as <a href=\"/news?start=12\" class=\"pagination__item pagination__page\" title=\"Go to page 2\">",
+    "total": "<p class=\"search-results__heading\"><strong>1 - 12 of 374</strong> results</p>; total_pattern takes the number after \"of\"",
+    "address": "Fetch exactly this address. Never tidy it: dropping an empty-looking parameter changed what this site served in testing.",
+    "max_quiet_weekdays": "Jem's choice on 10 Dec 2026, after measuring the whole archive: since 2024, gaps outside Christmas reached 18-19 weekdays a few times, and 35 once."
+  }
+}

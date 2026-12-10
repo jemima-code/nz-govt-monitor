@@ -49,11 +49,17 @@ NZDT, 2:17pm NZST). The plan, the rules and the build order are in
 - `README.md`: this description.
 - `CLAUDE.md`: the project brief: what the monitor must do, the rules it
   follows, and the order it is being built in.
-- `psc_news.py`: the monitor script. Each run fetches the PSC News page once,
-  saves it, picks out each item's date, headline, categories and links, works
-  out which items are new, runs the health checks (H1 to H10), records the
-  run and rebuilds the feed. If any check fails, it ends with an error naming each failure. Run with
-  `--saved` to use the saved copy: nothing is fetched and nothing is written.
+- `monitor.py`: the one shared tool. Each run handles one page, named by its
+  ID: `python monitor.py psc-news`. It fetches the page once, saves it, picks
+  out each item's date, headline, categories and links, works out which items
+  are new, runs the health checks (H1 to H10), records the run and rebuilds
+  that page's feed. If any check fails, it ends with an error naming each
+  failure. Add `--saved` to use the saved copy: nothing is fetched and nothing
+  is written.
+- `sources/psc-news.json`: the settings for the PSC News page: its address,
+  where each part of an item sits on the page (with the evidence for each),
+  how many items to expect, how dates are written, the H9 limit and the feed
+  size. Each monitored page has one settings file like this.
 - `data/psc-news/latest.html`: the most recent copy of the page, exactly as
   received. Git's history keeps every earlier copy.
 - `data/psc-news/items.json`: the items picked out on the latest run.

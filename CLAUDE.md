@@ -175,8 +175,10 @@ last line in runs.csv weekly.
 - Separate runs: each monitored page has its own run, data, feed, run log,
   check settings and failure alarm; a broken page must never stop another
   being checked. Behind them sits one shared copy of the code with a settings
-  entry per page. Making psc_news.py shareable is the first step of adding
-  the second page.
+  entry per page. Done 10 Dec 2026: psc_news.py became the shared tool
+  monitor.py (run as `python monitor.py <id>`), with settings and selector
+  evidence in sources/<id>.json. PSC output was proved identical before and
+  after. Where this brief describes PSC's files, they now live there.
 - Naming: each page has an ID `site-section`, lowercase, words joined by
   hyphens; site is the organisation's usual short name (psc, treasury, mbie).
   The ID names `data/<id>/`, `feed/<id>.xml` and

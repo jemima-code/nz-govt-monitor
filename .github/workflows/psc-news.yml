@@ -1,5 +1,6 @@
-# PSC News monitor: tells GitHub Actions how to run psc_news.py and record
-# the results in this repository.
+# PSC News monitor: tells GitHub Actions how to run the shared tool
+# (monitor.py) with the psc-news settings, and record the results in this
+# repository.
 #
 # It runs by itself every weekday, and can also be started by hand with the
 # "Run workflow" button on the Actions tab.
@@ -61,7 +62,7 @@ jobs:
       - name: Run the monitor
         id: monitor
         continue-on-error: true
-        run: python psc_news.py
+        run: python monitor.py psc-news
 
       # Commit the saved page, items, seen list, run log and feed, signed by
       # GitHub's own bot account so automatic runs stand apart from Jem's
