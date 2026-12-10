@@ -12,3 +12,4 @@
 #
 # No date at the bottom means no snooze. Anything other than a single date
 # makes H9 fail, so a typo can't switch it off by accident.
+drill
