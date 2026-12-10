@@ -53,6 +53,11 @@ order are in `CLAUDE.md`.
 - `data/psc-news/h9-snooze.txt`: lets the owner pause health check H9 (newest
   item no more than 18 weekdays old) until a chosen date, after checking by
   hand that the site is just quiet. Instructions are inside the file.
+- `.github/workflows/psc-news.yml`: tells GitHub Actions how to run the
+  monitor: install Python and the libraries, run the parser test, run the
+  monitor, commit the results (signed `github-actions[bot]`), and fail the job
+  if any health check failed, which sends GitHub's failure email. For now it
+  runs only when started from the Actions tab.
 - `tests/test_parser.py`: a test that runs the parser on a fixed saved copy of
   the page and checks it finds 12 complete items. Run it from the project
   folder with `.venv\Scripts\python -m unittest discover -s tests -v`.
