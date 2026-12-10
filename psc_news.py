@@ -27,7 +27,7 @@ from bs4 import BeautifulSoup
 NEWS_URL = "https://www.publicservice.govt.nz/news"
 
 # Tells the site who is visiting and where to find out more, as a courtesy.
-USER_AGENT = "psc-monitor (https://github.com/jemima-code/psc-monitor)"
+USER_AGENT = "nz-govt-monitor (https://github.com/jemima-code/nz-govt-monitor)"
 
 # Give up if the site has not answered within this many seconds, so a stuck
 # connection ends in an error instead of hanging forever.
@@ -45,7 +45,7 @@ SNOOZE_PATH = DATA_DIR / "h9-snooze.txt"  # Jem's snooze date for H9
 
 # The feed Jem reads in Inoreader, and its public address on GitHub.
 FEED_PATH = PROJECT_DIR / "feed" / "psc-news.xml"
-FEED_URL = ("https://raw.githubusercontent.com/jemima-code/psc-monitor/"
+FEED_URL = ("https://raw.githubusercontent.com/jemima-code/nz-govt-monitor/"
             "main/feed/psc-news.xml")
 FEED_SIZE = 50  # the newest 50 items go in the feed
 
@@ -301,10 +301,10 @@ def build_feed(seen):
     entries = newest_seen(seen, FEED_SIZE)
 
     feed = ET.Element("feed", xmlns="http://www.w3.org/2005/Atom")
-    ET.SubElement(feed, "title").text = "PSC News (psc-monitor)"
+    ET.SubElement(feed, "title").text = "PSC News (nz-govt-monitor)"
     ET.SubElement(feed, "subtitle").text = (
         "New items on the Public Service Commission's news page, "
-        "as first seen by psc-monitor.")
+        "as first seen by nz-govt-monitor.")
     ET.SubElement(feed, "id").text = FEED_URL
     ET.SubElement(feed, "link", rel="self", href=FEED_URL)
     ET.SubElement(feed, "link", rel="alternate", href=NEWS_URL)
@@ -313,7 +313,7 @@ def build_feed(seen):
     newest_time = entries[0][1]["first_seen_utc"] if entries else "1970-01-01T00:00:00Z"
     ET.SubElement(feed, "updated").text = newest_time
     author = ET.SubElement(feed, "author")
-    ET.SubElement(author, "name").text = "psc-monitor"
+    ET.SubElement(author, "name").text = "nz-govt-monitor"
 
     for link, details in entries:
         entry = ET.SubElement(feed, "entry")

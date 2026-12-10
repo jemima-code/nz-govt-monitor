@@ -1,12 +1,15 @@
-# PSC monitor
+# nz-govt-monitor
 
-A small, scheduled monitor that watches the news page of New Zealand's Public
-Service Commission (https://www.publicservice.govt.nz/news) and records what
-it publishes.
+A small, scheduled monitor that watches New Zealand government web pages and
+records what they publish. It currently watches one page: the news page of
+the Public Service Commission (https://www.publicservice.govt.nz/news). More
+pages will be added, each with its own run, record, feed and alarm.
+
+(This repository was called psc-monitor until 10 Dec 2026.)
 
 ## What it does
 
-Once each weekday evening (NZ time), a script will:
+Once each weekday afternoon (NZ time), a script will:
 
 1. Fetch the PSC News page once, and save a copy of it here.
 2. Pick out each news item's date, headline, categories and link, word for word.
@@ -60,7 +63,7 @@ NZDT, 2:17pm NZST). The plan, the rules and the build order are in
   fail, item count, total count, new items, and any failed checks.
 - `feed/psc-news.xml`: the Atom feed of the newest 50 items, for a feed
   reader. Its public address is
-  https://raw.githubusercontent.com/jemima-code/psc-monitor/main/feed/psc-news.xml
+  https://raw.githubusercontent.com/jemima-code/nz-govt-monitor/main/feed/psc-news.xml
 - `data/psc-news/h9-snooze.txt`: lets the owner pause health check H9 (newest
   item no more than 18 weekdays old) until a chosen date, after checking by
   hand that the site is just quiet. Instructions are inside the file.

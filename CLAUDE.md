@@ -1,6 +1,6 @@
-# PSC monitor: brief for Claude Code
+# nz-govt-monitor (formerly psc-monitor): brief for Claude Code
 
-Jem Traylen, 10 Dec 2026, v0.3. AI-use disclosure: Claude (Opus 5.5) drafted this
+Jem Traylen, 10 Dec 2026, v0.4. AI-use disclosure: Claude (Opus 5.5) drafted this
 brief as an assistant from Jem's orientation doc and her decisions in the 9 Dec
 build thread and the 9–10 Dec build sessions; the design decisions are Jem's.
 
@@ -167,6 +167,28 @@ last line in runs.csv weekly.
   actions pinned by commit fingerprint.
 - Failure email: goes to the GitHub notifications address, which forwards to
   Jem's main inbox. Drill passed 10 Dec 2026.
+
+## Decisions since v0.3 (10 Dec 2026)
+- Repository renamed from psc-monitor to nz-govt-monitor: it will hold every
+  monitored page (eventually 100+), so its name, the User-Agent and the feed
+  addresses must not be PSC-specific.
+- Separate runs: each monitored page has its own run, data, feed, run log,
+  check settings and failure alarm; a broken page must never stop another
+  being checked. Behind them sits one shared copy of the code with a settings
+  entry per page. Making psc_news.py shareable is the first step of adding
+  the second page.
+- Naming: each page has an ID `site-section`, lowercase, words joined by
+  hyphens; site is the organisation's usual short name (psc, treasury, mbie).
+  The ID names `data/<id>/`, `feed/<id>.xml` and
+  `.github/workflows/<id>.yml`. Display names use full words ("PSC
+  Publications"). An ID never changes after the page's first real run.
+- Abbreviations in IDs, used consistently; add one only with Jem's approval
+  on a decision sheet: pubs = publications.
+- Every new source's decision sheet starts with: does it already have an RSS
+  or Atom feed? If so, Jem may subscribe directly instead.
+- Treasury publications: on hold. The only complete dated list is under
+  /publications/search, which Treasury's robots.txt disallows. Jem is asking
+  Treasury's permission first.
 
 ## Out of scope for now
 Article text, attachments, PSC Publications, MBIE, Treasury, digests, Google Drive,
