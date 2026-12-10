@@ -1,12 +1,22 @@
 # PSC News monitor: tells GitHub Actions how to run psc_news.py and record
 # the results in this repository.
 #
-# For now it only runs when started by hand (the "Run workflow" button on the
-# Actions tab). The weekday schedule is added in build step 10.
+# It runs by itself every weekday, and can also be started by hand with the
+# "Run workflow" button on the Actions tab.
 
 name: PSC News
 
 on:
+  # Every weekday at 02:17 UTC: 3:17pm NZDT, close to Visualping's weekday
+  # checks (Jem's choice, 10 Dec 2026). The time is always UTC, so after
+  # daylight saving ends (4 Apr 2027) this becomes 2:17pm NZST; to stay near
+  # Visualping then, change the hour to 3 ("17 3 * * 1-5").
+  # Fields: minute, hour, day of month, month, day of week (1-5 is Monday to
+  # Friday). Minute 17 avoids the busy start of the hour. GitHub may start
+  # scheduled runs late, or now and then skip one; runs.csv records when
+  # each run actually happened.
+  schedule:
+    - cron: "17 2 * * 1-5"
   # The manual "Run workflow" button.
   workflow_dispatch:
 

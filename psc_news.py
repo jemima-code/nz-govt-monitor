@@ -183,7 +183,7 @@ def parse_date(text):
 def utc_now():
     """The current time in UTC, to the second.
 
-    The scheduled run at 08:17 UTC is 8:17-9:17pm in New Zealand on the same
+    The scheduled run at 02:17 UTC is 2:17-3:17pm in New Zealand on the same
     calendar day, so its UTC date matches the NZ date. (A manual run on a NZ
     morning gets the previous day's date, which only makes H9 one weekday
     more lenient.)

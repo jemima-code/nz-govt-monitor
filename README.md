@@ -25,10 +25,21 @@ Once each weekday evening (NZ time), a script will:
 
 ## Status
 
-Early setup. The script can fetch and save the page, pick out its news items,
-work out which are new, run the health checks, keep a run log and build the
-feed. It does not yet run on a schedule. The plan, the rules and the build
-order are in `CLAUDE.md`.
+Running. GitHub Actions runs the monitor every weekday at 02:17 UTC (3:17pm
+NZDT, 2:17pm NZST). The plan, the rules and the build order are in
+`CLAUDE.md`.
+
+## Looking after it
+
+- **Weekly:** check the date of the last line in `data/psc-news/runs.csv`. A
+  run that never happens can't send an alarm, so this is the only way to
+  notice one.
+- **If a failure email arrives:** open the run on GitHub's Actions tab, then
+  the "Run the monitor" step, and read the health checks. The saved page from
+  that run is in the history.
+- **If H9 says the newest item is too old:** check the PSC News page by hand.
+  If it's just a quiet spell, put a date in `data/psc-news/h9-snooze.txt`
+  (instructions inside).
 
 ## Files
 
@@ -56,8 +67,8 @@ order are in `CLAUDE.md`.
 - `.github/workflows/psc-news.yml`: tells GitHub Actions how to run the
   monitor: install Python and the libraries, run the parser test, run the
   monitor, commit the results (signed `github-actions[bot]`), and fail the job
-  if any health check failed, which sends GitHub's failure email. For now it
-  runs only when started from the Actions tab.
+  if any health check failed, which sends GitHub's failure email. It runs every
+  weekday at 02:17 UTC, and can be started by hand from the Actions tab.
 - `tests/test_parser.py`: a test that runs the parser on a fixed saved copy of
   the page and checks it finds 12 complete items. Run it from the project
   folder with `.venv\Scripts\python -m unittest discover -s tests -v`.
