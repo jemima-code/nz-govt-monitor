@@ -53,6 +53,11 @@ order are in `CLAUDE.md`.
 - `data/psc-news/h9-snooze.txt`: lets the owner pause health check H9 (newest
   item no more than 18 weekdays old) until a chosen date, after checking by
   hand that the site is just quiet. Instructions are inside the file.
+- `tests/test_parser.py`: a test that runs the parser on a fixed saved copy of
+  the page and checks it finds 12 complete items. Run it from the project
+  folder with `.venv\Scripts\python -m unittest discover -s tests -v`.
+- `tests/fixtures/psc-news-2026-12-09.html`: that fixed copy of the page, from
+  9 Dec 2026. It never changes, so a failing test means the code changed.
 - `requirements.txt`: the Python libraries the script needs, at exact versions.
 - `.gitignore`: tells Git not to track the `.venv` folder, where those
   libraries are installed on this computer, or Python's `__pycache__` folders.
