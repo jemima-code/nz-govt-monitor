@@ -1,8 +1,8 @@
 # PSC monitor: brief for Claude Code
 
-Jem Traylen, 9 Dec 2026, v0.2. AI-use disclosure: Claude (Opus 5.5) drafted this
+Jem Traylen, 10 Dec 2026, v0.3. AI-use disclosure: Claude (Opus 5.5) drafted this
 brief as an assistant from Jem's orientation doc and her decisions in the 9 Dec
-build thread; the design decisions are Jem's.
+build thread and the 9–10 Dec build sessions; the design decisions are Jem's.
 
 ## What this project is
 A scheduled monitor for publicservice.govt.nz, starting with the PSC News listing.
@@ -16,26 +16,57 @@ Three jobs, kept separate:
 - Alarm: a failed GitHub Actions job, which emails Jem. Never put alarms in the feed.
 
 ## How we work (read this first, every session)
-Jem is new to Git, GitHub Actions, Python and the command line. Her goal is to read
-the code well enough to judge whether it does what it claims, not to write it.
-- Jem uses Claude Code in the Claude desktop app's Code tab, on Windows, with the
-  permission mode set to Manual. Before asking permission to run any command, say
-  in one plain sentence what it does and whether it changes anything.
-- One small step at a time. Finish a step, explain it, stop, wait for Jem.
-- When Jem must do something herself (in PowerShell or a browser), give exact
-  numbered instructions and say what she should expect to see.
-- Define every technical term the first time it appears in a session.
-- Before creating a file: say what it is for. After: walk through it in plain
-  English, section by section.
-- Never commit without Jem's explicit OK, after she has read the file. Never push
-  without a separate OK. Never force-push or rewrite history.
-- Write plain, readable Python: short functions, comments that say why, no
+Jem knows the basics of Git, GitHub Actions, the command line and this
+codebase. Her goal is still to judge whether the code does what it claims,
+not to write it. Keep her involvement to the decisions that need her.
+
+Start of every session
+- Explain and run `git pull` before changing anything: GitHub Actions commits
+  every run, so GitHub is usually ahead of this computer.
+
+Who decides what
+- Jem decides: which sources to monitor and when; alarm thresholds (N for H9,
+  which checks apply to a site); anything beyond this brief (new tools,
+  services, dependencies or features); and anything made public.
+- Claude does the groundwork without stopping at each small step, then stops
+  once per piece of work with a summary for Jem's decision.
+- For a new source, present one decision sheet: what kind of page it is, the
+  selectors with evidence from a saved copy, the measured gaps between items
+  and a suggested N, which checks apply, and anything odd. Build after Jem
+  approves it.
+- When there are two reasonable approaches, state the trade-off, recommend
+  one, and ask.
+
+Commits and pushes
+- One explicit OK from Jem covers committing and pushing one piece of work,
+  after she has seen a summary of what changed. Never force-push or rewrite
+  history. Never change the Git identity.
+
+Explaining
+- Jem uses Claude Code in the desktop app's Code tab on Windows, permission
+  mode Manual. Before any command that changes something (files, Git, GitHub,
+  a website), say in one plain sentence what it does.
+- Define new technical terms the first time they appear. Don't re-explain
+  ones Jem already knows (commit, push, pull, workflow, selector, fixture,
+  run log, snooze).
+- Walk through new files in plain English. For changes to existing files,
+  summarise what changed and why.
+- Anything Jem must check (output, lists, results) goes in the reply itself:
+  she may not see command output.
+- When Jem must act herself (PowerShell or a browser), give exact numbered
+  steps and what she should see.
+
+Building
+- Plain, readable Python: short functions, comments that say why, no
   cleverness. Dependencies: requests and beautifulsoup4 only, versions pinned.
   Python 3.14, locally and in GitHub Actions.
-- Do not add tools, services, dependencies or features beyond this brief without
-  asking. When there are two reasonable approaches, state the tradeoff and ask.
-- Never guess the site's structure. Work from a saved copy of the page, and show
-  Jem the evidence for each selector.
+- Never guess a site's structure. Work from a saved copy of the page, with
+  evidence for each selector.
+- Try changes on pretend runs in a scratch folder before they touch the real
+  record. A real run (without --saved) writes to the record: ask before
+  doing one on this computer.
+- Re-run the failure drill only when the alarm path changes (a new email
+  address or forwarding, or changes to how the workflow fails).
 
 ## Repository rules
 - The repository is public, under Jem's GitHub account.
@@ -87,9 +118,10 @@ last line in runs.csv weekly.
 ## Schedule
 - Workflow: .github/workflows/psc-news.yml. Triggers: a schedule, plus
   workflow_dispatch (a manual "Run" button).
-- Cron: 17 8 * * 1-5 (08:17 UTC, Monday to Friday). That is 9:17pm NZDT, or 8:17pm
-  NZST after daylight saving ends on 4 Apr 2027. It runs after Visualping's
-  weekday checks (3–3:30pm NZ time), and after GitHub's busiest hours.
+- Cron: 17 2 * * 1-5 (02:17 UTC, Monday to Friday). That is 3:17pm NZDT, near
+  Visualping's weekday checks (3–3:30pm NZ time). After daylight saving ends on
+  4 Apr 2027 it becomes 2:17pm NZST; change the hour to 3 to stay near
+  Visualping. (Changed from 08:17 UTC on 10 Dec 2026: see "Decisions since v0.2".)
 - GitHub may start scheduled runs late or drop them. Record actual run times in
   runs.csv; don't assume.
 - The job needs permission to write to the repo (contents: write). Use a
@@ -122,6 +154,19 @@ last line in runs.csv weekly.
 - A failed or empty check produces an email, proven by the drill.
 - The feed shows in Inoreader.
 - Jem can explain what each file does.
+
+## Decisions since v0.2 (10 Dec 2026)
+- Schedule: 17 2 * * 1-5 (02:17 UTC, 3:17pm NZDT), near Visualping's checks.
+  After daylight saving ends on 4 Apr 2027, change the hour to 3 to stay
+  near Visualping. (Replaces the original 08:17 UTC.)
+- H9: N = 18 weekdays, chosen after measuring the whole archive. Jem can
+  snooze H9 after checking by hand, with a date in data/psc-news/h9-snooze.txt.
+- H10 (added): fail if the total count rose but no new item was found.
+- --saved: fetches nothing and writes nothing.
+- Workflow: parser test first; run commits signed github-actions[bot];
+  actions pinned by commit fingerprint.
+- Failure email: goes to the GitHub notifications address, which forwards to
+  Jem's main inbox. Drill passed 10 Dec 2026.
 
 ## Out of scope for now
 Article text, attachments, PSC Publications, MBIE, Treasury, digests, Google Drive,
