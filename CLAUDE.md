@@ -204,6 +204,17 @@ last line in runs.csv weekly.
 - Workflows push with up to 5 tries, because two pages' runs may finish at
   the same moment. Each run touches only its own files, so a retry is safe.
 
+## Open items: come back to these
+- MBIE (10 Dec 2026): blocked, to resolve later. mbie.govt.nz sits behind
+  Imperva Incapsula bot protection: the monitor's requests, and Claude Code's
+  own web reader, get a challenge page or an empty page instead of the content.
+  Only robots.txt and the top sitemap index came through. We won't try to get
+  past the block. Options to choose between: (1) ask MBIE to let the monitor's
+  User-Agent through, or to offer an RSS feed; (2) use Jem's working Visualping
+  alert for MBIE, first checking whether its emails list titles and links, then
+  routing them into Inoreader or this repo. Exact address of the publications
+  listing not yet confirmed.
+
 ## Out of scope for now
 Article text, attachments, PSC Publications, MBIE, other Treasury pages, the
 special Budget-day workflow, digests, Google Drive,
