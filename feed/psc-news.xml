@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
-  <title>PSC News (psc-monitor)</title>
-  <subtitle>New items on the Public Service Commission's news page, as first seen by psc-monitor.</subtitle>
-  <id>https://raw.githubusercontent.com/jemima-code/psc-monitor/main/feed/psc-news.xml</id>
-  <link rel="self" href="https://raw.githubusercontent.com/jemima-code/psc-monitor/main/feed/psc-news.xml" />
+  <title>PSC News (nz-govt-monitor)</title>
+  <subtitle>New items on the Public Service Commission's news page, as first seen by nz-govt-monitor.</subtitle>
+  <id>https://raw.githubusercontent.com/jemima-code/nz-govt-monitor/main/feed/psc-news.xml</id>
+  <link rel="self" href="https://raw.githubusercontent.com/jemima-code/nz-govt-monitor/main/feed/psc-news.xml" />
   <link rel="alternate" href="https://www.publicservice.govt.nz/news" />
   <updated>2026-12-09T12:12:04Z</updated>
   <author>
-    <name>psc-monitor</name>
+    <name>nz-govt-monitor</name>
   </author>
   <entry>
     <id>https://www.publicservice.govt.nz/news/functional-chief-executive-for-digital-government-and-government-chief-digital-officer-appointed</id>
