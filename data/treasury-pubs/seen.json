@@ -453,5 +453,23 @@
       "The Treasury"
     ],
     "part_of": []
+  },
+  "https://www.treasury.govt.nz/publications/information-release/october-2026-titles-advice-ministers": {
+    "first_seen_utc": "2026-12-11T03:55:58Z",
+    "date": "11 Dec 2026",
+    "headline": "October 2026 titles of advice to Ministers",
+    "categories": [
+      "Official information"
+    ],
+    "raw_link": "/publications/information-release/october-2026-titles-advice-ministers",
+    "type": "information-release",
+    "authors": [
+      "The Treasury|",
+      "Inland Revenue|",
+      "Reserve Bank of New Zealand"
+    ],
+    "part_of": [
+      "Titles of advice to Ministers"
+    ]
   }
 }

@@ -5,10 +5,17 @@
   <id>https://raw.githubusercontent.com/jemima-code/nz-govt-monitor/main/feed/treasury-pubs.xml</id>
   <link rel="self" href="https://raw.githubusercontent.com/jemima-code/nz-govt-monitor/main/feed/treasury-pubs.xml" />
   <link rel="alternate" href="https://www.treasury.govt.nz/publications/search" />
-  <updated>2026-12-10T05:00:24Z</updated>
+  <updated>2026-12-11T03:55:58Z</updated>
   <author>
     <name>nz-govt-monitor</name>
   </author>
+  <entry>
+    <id>https://www.treasury.govt.nz/publications/information-release/october-2026-titles-advice-ministers</id>
+    <title>October 2026 titles of advice to Ministers</title>
+    <link rel="alternate" href="https://www.treasury.govt.nz/publications/information-release/october-2026-titles-advice-ministers" />
+    <updated>2026-12-11T03:55:58Z</updated>
+    <summary>Categories: Official information. Type: information-release. Corporate author: The Treasury|, Inland Revenue|, Reserve Bank of New Zealand. Part of: Titles of advice to Ministers. Date on site: 11 Dec 2026. First seen by the monitor: 2026-12-11 03:55:58 UTC.</summary>
+  </entry>
   <entry>
     <id>https://www.treasury.govt.nz/publications/information-release/investment-decision-assurance-cabinet-paper-and-advice</id>
     <title>Investment Decision Assurance Cabinet Paper and Advice</title>

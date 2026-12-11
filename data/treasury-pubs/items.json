@@ -1,5 +1,23 @@
 [
   {
+    "date": "11 Dec 2026",
+    "headline": "October 2026 titles of advice to Ministers",
+    "categories": [
+      "Official information"
+    ],
+    "raw_link": "/publications/information-release/october-2026-titles-advice-ministers",
+    "clean_link": "https://www.treasury.govt.nz/publications/information-release/october-2026-titles-advice-ministers",
+    "type": "information-release",
+    "authors": [
+      "The Treasury|",
+      "Inland Revenue|",
+      "Reserve Bank of New Zealand"
+    ],
+    "part_of": [
+      "Titles of advice to Ministers"
+    ]
+  },
+  {
     "date": "10 Dec 2026",
     "headline": "Investment Decision Assurance Cabinet Paper and Advice",
     "categories": [
@@ -434,20 +452,6 @@
     ],
     "raw_link": "/publications/oia-response/spending-site-storage-hard-copy-and-digital-information-oia-20260761",
     "clean_link": "https://www.treasury.govt.nz/publications/oia-response/spending-site-storage-hard-copy-and-digital-information-oia-20260761",
-    "type": "oia-response",
-    "authors": [
-      "The Treasury"
-    ],
-    "part_of": []
-  },
-  {
-    "date": "25 Nov 2026",
-    "headline": "Any information relating to the revenue neutrality, fiscal neutrality or 'fully funded' nature of the Budget 2024 tax package, produced by the Treasury since May 1, 2024 (OIA-20260677)",
-    "categories": [
-      "Official information"
-    ],
-    "raw_link": "/publications/oia-response/any-information-relating-revenue-neutrality-fiscal-neutrality-or-fully-funded-nature-budget-2024-tax-package-produced-treasury-may-1-2024-oia-20260677",
-    "clean_link": "https://www.treasury.govt.nz/publications/oia-response/any-information-relating-revenue-neutrality-fiscal-neutrality-or-fully-funded-nature-budget-2024-tax-package-produced-treasury-may-1-2024-oia-20260677",
     "type": "oia-response",
     "authors": [
       "The Treasury"
