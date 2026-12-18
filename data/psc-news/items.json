@@ -1,5 +1,12 @@
 [
   {
+    "date": "18 December 2026",
+    "headline": "Performance Improvement Review of Te Puni Kōkiri",
+    "categories": [],
+    "raw_link": "/news/performance-improvement-review-of-te-puni-kokiri",
+    "clean_link": "https://www.publicservice.govt.nz/news/performance-improvement-review-of-te-puni-kokiri"
+  },
+  {
     "date": "17 November 2026",
     "headline": "Functional Chief Executive for Digital Government and Government Chief Digital Officer appointed",
     "categories": [
@@ -93,14 +100,5 @@
     ],
     "raw_link": "/news/performance-improvement-review-of-the-crown-law-office-released",
     "clean_link": "https://www.publicservice.govt.nz/news/performance-improvement-review-of-the-crown-law-office-released"
-  },
-  {
-    "date": "24 September 2026",
-    "headline": "'I love seeing someone’s life change towards a better outcome'",
-    "categories": [
-      "Awards and recognition"
-    ],
-    "raw_link": "/news/i-love-seeing-someones-life-change-towards-a-better-outcome",
-    "clean_link": "https://www.publicservice.govt.nz/news/i-love-seeing-someones-life-change-towards-a-better-outcome"
   }
 ]

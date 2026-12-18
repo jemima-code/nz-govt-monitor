@@ -5,10 +5,17 @@
   <id>https://raw.githubusercontent.com/jemima-code/nz-govt-monitor/main/feed/psc-news.xml</id>
   <link rel="self" href="https://raw.githubusercontent.com/jemima-code/nz-govt-monitor/main/feed/psc-news.xml" />
   <link rel="alternate" href="https://www.publicservice.govt.nz/news" />
-  <updated>2026-12-09T12:12:04Z</updated>
+  <updated>2026-12-18T02:53:33Z</updated>
   <author>
     <name>nz-govt-monitor</name>
   </author>
+  <entry>
+    <id>https://www.publicservice.govt.nz/news/performance-improvement-review-of-te-puni-kokiri</id>
+    <title>Performance Improvement Review of Te Puni Kōkiri</title>
+    <link rel="alternate" href="https://www.publicservice.govt.nz/news/performance-improvement-review-of-te-puni-kokiri" />
+    <updated>2026-12-18T02:53:33Z</updated>
+    <summary>Categories: none. Date on site: 18 December 2026. First seen by the monitor: 2026-12-18 02:53:33 UTC.</summary>
+  </entry>
   <entry>
     <id>https://www.publicservice.govt.nz/news/functional-chief-executive-for-digital-government-and-government-chief-digital-officer-appointed</id>
     <title>Functional Chief Executive for Digital Government and Government Chief Digital Officer appointed</title>
