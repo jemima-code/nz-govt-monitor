@@ -1,5 +1,35 @@
 [
   {
+    "date": "21 Dec 2026",
+    "headline": "Gateway Review Reports (OIA-20260539)",
+    "categories": [
+      "Official information"
+    ],
+    "raw_link": "/publications/oia-response/gateway-review-reports-oia-20260539",
+    "clean_link": "https://www.treasury.govt.nz/publications/oia-response/gateway-review-reports-oia-20260539",
+    "type": "oia-response",
+    "authors": [
+      "The Treasury"
+    ],
+    "part_of": []
+  },
+  {
+    "date": "21 Dec 2026",
+    "headline": "Fortnightly Economic Update - 18 December 2026",
+    "categories": [
+      "Research and commentary"
+    ],
+    "raw_link": "/publications/feu/fortnightly-economic-update-18-december-2026",
+    "clean_link": "https://www.treasury.govt.nz/publications/feu/fortnightly-economic-update-18-december-2026",
+    "type": "feu",
+    "authors": [
+      "The Treasury"
+    ],
+    "part_of": [
+      "Economic commentary"
+    ]
+  },
+  {
     "date": "11 Dec 2026",
     "headline": "October 2026 titles of advice to Ministers",
     "categories": [
@@ -424,34 +454,6 @@
     ],
     "raw_link": "/publications/oia-response/dismissal-protections-employees-earning-200000-or-more-oia-20260795",
     "clean_link": "https://www.treasury.govt.nz/publications/oia-response/dismissal-protections-employees-earning-200000-or-more-oia-20260795",
-    "type": "oia-response",
-    "authors": [
-      "The Treasury"
-    ],
-    "part_of": []
-  },
-  {
-    "date": "27 Nov 2026",
-    "headline": "Communications on gas security fund risk of cost increases (OIA-20260751)",
-    "categories": [
-      "Official information"
-    ],
-    "raw_link": "/publications/oia-response/communications-gas-security-fund-risk-cost-increases-oia-20260751",
-    "clean_link": "https://www.treasury.govt.nz/publications/oia-response/communications-gas-security-fund-risk-cost-increases-oia-20260751",
-    "type": "oia-response",
-    "authors": [
-      "The Treasury"
-    ],
-    "part_of": []
-  },
-  {
-    "date": "27 Nov 2026",
-    "headline": "Spending on off-site storage of hard copy and digital information (OIA-20260761)",
-    "categories": [
-      "Official information"
-    ],
-    "raw_link": "/publications/oia-response/spending-site-storage-hard-copy-and-digital-information-oia-20260761",
-    "clean_link": "https://www.treasury.govt.nz/publications/oia-response/spending-site-storage-hard-copy-and-digital-information-oia-20260761",
     "type": "oia-response",
     "authors": [
       "The Treasury"
