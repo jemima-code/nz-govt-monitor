@@ -501,5 +501,19 @@
     "part_of": [
       "Economic commentary"
     ]
+  },
+  "https://www.treasury.govt.nz/publications/strengthening-investor-assurance-december-2026": {
+    "first_seen_utc": "2026-12-23T03:00:28Z",
+    "date": "23 Dec 2026",
+    "headline": "Strengthening Investor Assurance - December 2026",
+    "categories": [
+      "Consultation/reviews"
+    ],
+    "raw_link": "/publications/strengthening-investor-assurance-december-2026",
+    "type": "strengthening-investor-assurance-december-2026",
+    "authors": [
+      "The Treasury"
+    ],
+    "part_of": []
   }
 }

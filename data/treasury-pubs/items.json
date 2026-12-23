@@ -1,5 +1,19 @@
 [
   {
+    "date": "23 Dec 2026",
+    "headline": "Strengthening Investor Assurance - December 2026",
+    "categories": [
+      "Consultation/reviews"
+    ],
+    "raw_link": "/publications/strengthening-investor-assurance-december-2026",
+    "clean_link": "https://www.treasury.govt.nz/publications/strengthening-investor-assurance-december-2026",
+    "type": "strengthening-investor-assurance-december-2026",
+    "authors": [
+      "The Treasury"
+    ],
+    "part_of": []
+  },
+  {
     "date": "21 Dec 2026",
     "headline": "Fortnightly Economic Update - 18 December 2026",
     "categories": [
@@ -440,20 +454,6 @@
     ],
     "raw_link": "/publications/oia-response/request-aide-memoire-t2026-650-further-information-assessment-project-waitoa-and-rbnz-document-oia-20260763",
     "clean_link": "https://www.treasury.govt.nz/publications/oia-response/request-aide-memoire-t2026-650-further-information-assessment-project-waitoa-and-rbnz-document-oia-20260763",
-    "type": "oia-response",
-    "authors": [
-      "The Treasury"
-    ],
-    "part_of": []
-  },
-  {
-    "date": "27 Nov 2026",
-    "headline": "Dismissal protections for employees earning $200,000 or more (OIA-20260795)",
-    "categories": [
-      "Official information"
-    ],
-    "raw_link": "/publications/oia-response/dismissal-protections-employees-earning-200000-or-more-oia-20260795",
-    "clean_link": "https://www.treasury.govt.nz/publications/oia-response/dismissal-protections-employees-earning-200000-or-more-oia-20260795",
     "type": "oia-response",
     "authors": [
       "The Treasury"

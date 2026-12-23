@@ -5,10 +5,17 @@
   <id>https://raw.githubusercontent.com/jemima-code/nz-govt-monitor/main/feed/treasury-pubs.xml</id>
   <link rel="self" href="https://raw.githubusercontent.com/jemima-code/nz-govt-monitor/main/feed/treasury-pubs.xml" />
   <link rel="alternate" href="https://www.treasury.govt.nz/publications/search" />
-  <updated>2026-12-21T03:04:55Z</updated>
+  <updated>2026-12-23T03:00:28Z</updated>
   <author>
     <name>nz-govt-monitor</name>
   </author>
+  <entry>
+    <id>https://www.treasury.govt.nz/publications/strengthening-investor-assurance-december-2026</id>
+    <title>Strengthening Investor Assurance - December 2026</title>
+    <link rel="alternate" href="https://www.treasury.govt.nz/publications/strengthening-investor-assurance-december-2026" />
+    <updated>2026-12-23T03:00:28Z</updated>
+    <summary>Categories: Consultation/reviews. Type: strengthening-investor-assurance-december-2026. Corporate author: The Treasury. Date on site: 23 Dec 2026. First seen by the monitor: 2026-12-23 03:00:28 UTC.</summary>
+  </entry>
   <entry>
     <id>https://www.treasury.govt.nz/publications/oia-response/gateway-review-reports-oia-20260539</id>
     <title>Gateway Review Reports (OIA-20260539)</title>
